@@ -6,8 +6,10 @@ import { TYPE_LABEL, SLOT_META } from "./engine/checklists";
 import { briefMarkdown, questionsText, type Lang } from "./engine/export";
 import { uid } from "./engine/text";
 
-const REPO_URL = (import.meta.env.VITE_REPO_URL as string | undefined) || "https://github.com/";
+const REPO_URL = (import.meta.env.VITE_REPO_URL as string | undefined) || "https://github.com/sanjaykumarpathak640-png/briefready-byte-busters";
 const STORE_KEY = "briefready:bytebusters:v1";
+// Static hosting (GitHub Pages) has no server functions: hide the optional AI button there.
+const HAS_FUNCTIONS = typeof location !== "undefined" && !location.hostname.endsWith("github.io");
 type Tab = "review" | "brief" | "checklist" | "questions" | "reply" | "export";
 type AiState = { s: "idle" } | { s: "loading" } | { s: "done"; kept: number; rejected: number; model?: string } | { s: "off"; msg: string };
 
@@ -227,9 +229,9 @@ export default function App() {
             <select id="ptype" className="type" value={a.projectType} onChange={(e) => setA(setType(a, e.target.value as ProjectType))}>
               {(Object.keys(TYPE_LABEL) as ProjectType[]).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}{t === a.detectedType ? " (detected)" : ""}</option>)}
             </select>
-            <button className="btn sm" onClick={runAi} disabled={ai.s === "loading"} title="Ask an AI model for anything the rules missed. Every AI item must pass Quote-Lock.">
+            {HAS_FUNCTIONS && <button className="btn sm" onClick={runAi} disabled={ai.s === "loading"} title="Ask an AI model for anything the rules missed. Every AI item must pass Quote-Lock.">
               {ai.s === "loading" ? "Checking…" : "✦ AI second look"}
-            </button>
+            </button>}
           </div>
         </div>
         {ai.s === "done" && <div className="note ai" style={{ marginTop: 10 }}>AI second look{ai.model ? ` (${ai.model})` : ""}: <b>{ai.kept}</b> new item{ai.kept === 1 ? "" : "s"} added, <b>{ai.rejected}</b> rejected by Quote-Lock because the quoted words weren't in the request.</div>}
@@ -294,8 +296,8 @@ export default function App() {
           <div className="step"><b>8 · Human decides</b>Edit everything. Nothing is sent to the client automatically. Fields you type are labelled "added by you".</div>
         </div>
         <h2 id="api">For developers: the same review as an API</h2>
-        <p className="hint" style={{ fontSize: 14 }}>Send a request, get structured JSON back: items with verified quotes, missing decisions, brief, checklist, questions and readiness. Useful for AI coding agents that should ask before they build.</p>
-        <div className="code">{`curl -X POST ${typeof location !== "undefined" ? location.origin : ""}/api/review \\
+        <p className="hint" style={{ fontSize: 14 }}>Send a request, get structured JSON back: items with verified quotes, missing decisions, brief, checklist, questions and readiness. Useful for AI coding agents that should ask before they build. The API ships in the repo as a serverless function for Netlify (<code>netlify/functions/review.mts</code>) and Vercel (<code>api/review.ts</code>); this demo page is static, so deploy the repo to either host to use it.</p>
+        <div className="code">{`curl -X POST ${HAS_FUNCTIONS && typeof location !== "undefined" ? location.origin : "https://<your-deployment>"}/api/review \\
   -H "content-type: application/json" \\
   -d '{"request": "Build a modern website quickly", "type": "website"}'`}</div>
       </section>

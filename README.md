@@ -6,8 +6,8 @@ BriefReady turns one vague project request (WhatsApp, email, DM) into a draft br
 
 Team **Byte Busters**, CodeEncoders Hackathon, Round 2 (The Build).
 
-- Live app: https://briefready-bytebusters.netlify.app
-- Public API: `POST /api/review` (see below)
+- **Live app:** https://sanjaykumarpathak640-png.github.io/briefready-byte-busters/
+- Public API: `POST /api/review`, shipped as a serverless function for Netlify and Vercel (see below). The live demo is static hosting, so the API and the optional AI second look are not active there; the full review runs in the browser.
 
 ## The rule: "the AI suggests, the code verifies"
 
@@ -32,12 +32,12 @@ npm test           # 43 tests: Quote-Lock, invariants, 15 hand-labelled fixtures
 npm run build
 ```
 
-The AI second look and `/api/*` endpoints run as Netlify Functions (`netlify dev` locally). The core product works without them.
+The AI second look and `/api/*` endpoints run as Netlify Functions (`netlify dev` locally) or Vercel Edge Functions (`api/`). The core product works without them. GitHub Pages deploys automatically from `main` via `.github/workflows/pages.yml` (tests must pass first).
 
 ## API
 
 ```bash
-curl -X POST https://briefready-bytebusters.netlify.app/api/review \
+curl -X POST https://<your-netlify-or-vercel-deployment>/api/review \
   -H "content-type: application/json" \
   -d '{"request": "Build a modern website quickly", "type": "website"}'
 ```
@@ -77,5 +77,5 @@ No accounts and no database. The review runs in the browser. Drafts are saved on
 - Built from scratch during the Round 2 build window (from 10 Dec 2026, 10:00 IST). No earlier code or template was reused apart from the standard `create-vite` React + TypeScript starter.
 - AI assistance: significant parts of the code and documentation were written with an AI coding assistant (Claude, by Anthropic) under the team's direction. The team reviewed, tested and is responsible for all of it.
 - Libraries: React, Vite, TypeScript, Vitest, @google/genai, @netlify/functions, @fontsource (Inter, Poppins). All open source.
-- Services: Netlify (hosting, functions, AI Gateway with a Gemini model).
+- Services: GitHub Pages (live demo hosting). Netlify (functions, AI Gateway with a Gemini model) and Vercel are supported for the API.
 - Sample requests and fixtures were written by the team; business names are invented.
