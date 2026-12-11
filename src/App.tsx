@@ -223,7 +223,7 @@ export default function App() {
             <span className="count V"><b>{a.stats.vague}</b>Vague words</span>
           </div>
           <div className="right">
-            <label className="hint" htmlFor="ptype">Project type</label>
+            <label className="sr-only" htmlFor="ptype">Project type</label>
             <select id="ptype" className="type" value={a.projectType} onChange={(e) => setA(setType(a, e.target.value as ProjectType))}>
               {(Object.keys(TYPE_LABEL) as ProjectType[]).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}{t === a.detectedType ? " (detected)" : ""}</option>)}
             </select>
@@ -462,7 +462,7 @@ function ReplyTab({ reply, setReply, onApply, changes, sample, replies }: {
           {changes.list.map((c, i) => (
             <div className="change" key={i}>
               <b>{c.title}</b>
-              <span className="arrow"><span className={`tag ${STATUS_TAG[c.before].cls}`}>{STATUS_TAG[c.before].text}</span>→<span className={`tag ${STATUS_TAG[c.after].cls}`}>{STATUS_TAG[c.after].text}</span></span>
+              <span className="arrow">{c.before === c.after ? <span className="tag V">Added</span> : <><span className={`tag ${STATUS_TAG[c.before].cls}`}>{STATUS_TAG[c.before].text}</span>→<span className={`tag ${STATUS_TAG[c.after].cls}`}>{STATUS_TAG[c.after].text}</span></>}</span>
               <span>{c.value}{c.quote && <span className="hint"> · “{c.quote.text}”</span>}</span>
             </div>
           ))}
